@@ -1,0 +1,78 @@
+
+:root {
+    --primary-color: #0F172A; /* Dark Blue */
+    --accent-color: #10B981;  /* Emerald Green */
+    --light-bg: #F8FAFC;
+    --text-color: #334155;
+}
+
+body {
+    background-color: var(--light-bg);
+    color: var(--text-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.bg-dark-blue {
+    background-color: var(--primary-color) !important;
+}
+
+.text-success {
+    color: var(--accent-color) !important;
+}
+
+.btn-success {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.btn-success:hover {
+    background-color: #059669;
+    border-color: #059669;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #0F172A 0%, #1e293b 100%);
+    color: white;
+    padding: 80px 0;
+}
+
+.feature-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+}
+
+.job-card {
+    border-left: 5px solid var(--accent-color);
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.verified-badge {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--accent-color);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.trust-score-high {
+    color: var(--accent-color);
+    font-weight: bold;
+}
+
+.trust-score-med {
+    color: #F59E0B;
+    font-weight: bold;
+}
+
+.trust-score-low {
+    color: #EF4444;
+    font-weight: bold;
+}

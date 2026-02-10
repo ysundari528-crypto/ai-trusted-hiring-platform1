@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4 text-center">Verified Job Opportunities</h2>
+    <div class="row">
+        {% for job in jobs %}
+        <div class="col-md-12 mb-3">
+            <div class="card job-card p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-1">{{ job.title }}</h4>
+                        <p class="text-muted mb-2"><i class="fas fa-building me-2"></i>{{ job.company }}</p>
+                        <span class="verified-badge"><i class="fas fa-check-circle me-1"></i>Verified by AI</span>
+                    </div>
+                    <div class="text-end">
+                        <h5 class="
+                                {% if job.trust_score >= 80 %}trust-score-high{% elif job.trust_score >= 50 %}trust-score-med{% else %}trust-score-low{% endif %}
+                            ">
+                            Trust Score: {{ job.trust_score }}/100
+                        </h5>
+                        <a href="{{ url_for('job_details', job_id=job.id) }}"
+                            class="btn btn-outline-primary btn-sm mt-2">View Details</a>
+                    </div>
+                </div>
+                <hr>
+                <p class="mb-0 text-muted">{{ job.description }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <p class="lead text-muted">No verified jobs available at the moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

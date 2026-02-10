@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark-blue text-white">
+                    <h4 class="mb-0">Post a New Job</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Job Title</label>
+                            <input type="text" class="form-control" name="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Company Name</label>
+                            <input type="text" class="form-control" name="company" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Job Description</label>
+                            <textarea class="form-control" name="description" id="jobDesc" rows="5" required></textarea>
+                            <div class="form-text">Our AI will scan this description for fraud indicators.</div>
+                        </div>
+
+                        <!-- Real-time Feedback Section -->
+                        <div id="aiFeedback" class="card bg-light mb-3"
+                            style="display: none; transition: all 0.3s ease;">
+                            <div class="card-body">
+                                <h5 class="card-title d-flex justify-content-between">
+                                    <span>AI Trust Score</span>
+                                    <span id="trustScoreValue" class="fw-bold">--/100</span>
+                                </h5>
+                                <div class="progress mb-2" style="height: 10px;">
+                                    <div id="trustScoreBar" class="progress-bar bg-success" role="progressbar"
+                                        style="width: 0%"></div>
+                                </div>
+                                <p id="trustStatus" class="mb-0 fw-bold text-muted">Analysis Pending...</p>
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-shield-alt me-2"></i>Verify & Post Job
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const titleInput = document.querySelector('input[name="title"]');
+        const companyInput = document.querySelector('input[name="company"]');
+        const descInput = document.getElementById('jobDesc');
+        const feedbackBox = document.getElementById('aiFeedback');
+        const scoreValue = document.getElementById('trustScoreValue');
+        const scoreBar = document.getElementById('trustScoreBar');
+        const statusText = document.getElementById('trustStatus');
+
+        function analyze() {
+            const title = titleInput.value;
+            const company = companyInput.value;
+            const description = descInput.value;
+
+            if (description.length < 10) {
+                feedbackBox.style.display = 'none';
+                return;
+            }
+
+            fetch('/api/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ title: title, description: description, company: company })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    feedbackBox.style.display = 'block';
+
+                    // Animation for visual effect
+                    let score = data.score;
+                    scoreValue.innerText = score + "/100";
+                    scoreBar.style.width = score + "%";
+
+                    if (score >= 80) {
+                        scoreBar.className = "progress-bar bg-success";
+                        scoreValue.className = "fw-bold text-success";
+                        statusText.innerHTML = '<i class="fas fa-check-circle text-success"></i> Looks Legit!';
+                    } else if (score >= 50) {
+                        scoreBar.className = "progress-bar bg-warning";
+                        scoreValue.className = "fw-bold text-warning";
+                        statusText.innerHTML = '<i class="fas fa-exclamation-triangle text-warning"></i> Caution: Some suspicious patterns detected.';
+                    } else {
+                        scoreBar.className = "progress-bar bg-danger";
+                        scoreValue.className = "fw-bold text-danger";
+                        statusText.innerHTML = '<i class="fas fa-times-circle text-danger"></i> High Risk: Likely Fake!';
+                    }
+                });
+        }
+
+        // Debounce to prevent too many requests
+        let timeout;
+        const inputs = [titleInput, companyInput, descInput];
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                clearTimeout(timeout);
+                timeout = setTimeout(analyze, 500); // Wait 500ms after typing stops
+            });
+        });
+    });
+</script>
+{% endblock %}
